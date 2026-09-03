@@ -1,0 +1,13 @@
+.env
+bot.db
+bot.db-journal
+__pycache__/
+*.pyc
+*.pyo
+*.log
+.venv/
+venv/
+.idea/
+.vscode/
+deploy_finish.py
+check_server.py

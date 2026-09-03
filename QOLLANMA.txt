@@ -1,0 +1,861 @@
+================================================================================
+   ENVATO ELEMENTS / FREEPIK TELEGRAM BOT — TO'LIQ FOYDALANISH QO'LLANMASI
+   Versiya: 3.0 | Sana: 2026-08-10 | Til: O'zbekcha
+================================================================================
+
+MUNDARIJA
+---------
+  1.  Loyiha haqida umumiy ma'lumot
+  2.  Tizim talablari
+  3.  O'rnatish (birinchi marta sozlash)
+  4.  Konfiguratsiya (.env) — har bir parametr batafsil
+  5.  Botni ishga tushirish va to'xtatish
+  6.  Fayl strukturasi va modullar tahlili
+  7.  Foydalanuvchi qo'llanmasi (oddiy user)
+  8.  Admin qo'llanmasi (to'liq ish jarayoni)
+  9.  To'lov tizimlari (karta va kripto)
+  10. Yuklab olish xizmati — biznes mantiq
+  11. Ma'lumotlar bazasi tuzilishi
+  12. SLA monitoring va eslatmalar
+  13. Ommaviy xabar (broadcast) tizimi
+  14. Ko'p tillilik (i18n)
+  15. Xavfsizlik qoidalari
+  16. Muammolarni bartaraf etish (Troubleshooting)
+  17. Kundalik texnik xizmat
+  18. Production serverga joylash
+  19. Tez-tez so'raladigan savollar (FAQ)
+  20. Qabul qilish mezonlari (tekshiruv ro'yxati)
+
+
+================================================================================
+1. LOYIHA HAQIDA UMUMIY MA'LUMOT
+================================================================================
+
+Bu bot foydalanuvchilarga Envato Elements va Freepik platformalaridan kontent
+(rasm, vektor, video, shablon, muzika va h.k.) yuklab olish xizmatini taqdim
+etadi.
+
+ASOSIY PRINSIP:
+  - Foydalanuvchi havola yuboradi
+  - Bot admin(lar)ga so'rov yuboradi
+  - Admin o'z Premium obunasi orqali qo'lda yuklab oladi
+  - Admin bot xabariga REPLY qilib faylni yuboradi
+  - Bot faylni foydalanuvchiga yetkazadi
+
+TO'LOV MODELI:
+  - Birinchi 2 ta yuklash BEPUL (marketing/sinov)
+  - Keyingi har bir yuklash balansdan yechiladi (default: 2500 so'm)
+  - Balans karta (so'm) yoki kripto (TON/USDT) orqali to'ldiriladi
+
+TILLAR:
+  - O'zbekcha (uz)
+  - Ruscha (ru)
+  - Inglizcha (en)
+
+TEXNOLOGIYALAR:
+  - Python 3.11+
+  - aiogram 3.x (Telegram Bot API)
+  - SQLite3 (ma'lumotlar bazasi)
+  - APScheduler (SLA monitoring)
+  - python-dotenv (konfiguratsiya)
+
+
+================================================================================
+2. TIZIM TALABLARI
+================================================================================
+
+MINIMAL:
+  - Operatsion tizim: Windows 10/11, Linux (Ubuntu 20.04+), macOS
+  - Python: 3.11 yoki undan yuqori (3.11, 3.12, 3.13, 3.14)
+  - RAM: 256 MB (bot uchun yetarli)
+  - Disk: 100 MB (kod + baza + loglar)
+  - Internet: doimiy ulanish (Telegram API uchun)
+
+TAVSIYA ETILADIGAN (PRODUCTION):
+  - Linux VPS (Ubuntu 22.04)
+  - Python 3.11+
+  - systemd yoki supervisor (avtomatik qayta ishga tushirish)
+  - Backup: bot.db faylini kunlik nusxalash
+
+
+================================================================================
+3. O'RNATISH (BIRINCHI MARTA SOZLASH)
+================================================================================
+
+QADAM 1 — Python o'rnatilganini tekshiring
+-------------------------------------------
+  Terminal/PowerShell oching va yozing:
+
+    python --version
+
+  Natija: Python 3.11.x yoki yuqori bo'lishi kerak.
+  Agar yo'q bo'lsa: https://python.org dan yuklab oling.
+  O'rnatishda "Add Python to PATH" belgisini qo'ying.
+
+
+QADAM 2 — Loyiha papkasiga kiring
+----------------------------------
+    cd C:\Users\User\Desktop\jBot\bot
+
+  (Linux/Mac uchun yo'lni moslashtiring)
+
+
+QADAM 3 — Kutubxonalarni o'rnating
+-----------------------------------
+    python -m pip install -r requirements.txt
+
+  O'rnatiladigan paketlar:
+    - aiogram      — Telegram bot freymvorki
+    - aiosqlite    — async SQLite
+    - python-dotenv — .env fayl o'qish
+    - apscheduler  — fon vazifalar (SLA)
+
+
+QADAM 4 — .env faylini sozlang
+-------------------------------
+  .env.example faylidan nusxa oling (agar .env yo'q bo'lsa):
+
+    copy .env.example .env        (Windows)
+    cp .env.example .env          (Linux/Mac)
+
+  Keyin .env faylini tahrir qiling — 4-bo'limga qarang.
+
+
+QADAM 5 — BotFather dan token oling
+------------------------------------
+  1. Telegramda @BotFather ga yozing
+  2. /newbot buyrug'ini yuboring
+  3. Bot nomi va username bering
+  4. Olingan TOKEN ni .env faylidagi BOT_TOKEN ga yozing
+
+  MUHIM: Agar token oldin ochilgan bo'lsa (masalan chatda),
+  BotFather → /mybots → botingiz → API Token → Revoke
+  orqali YANGI token oling.
+
+
+QADAM 6 — Admin ID ni aniqlang
+-------------------------------
+  1. Telegramda @userinfobot ga /start yuboring
+  2. Sizga "Id: 213806260" kabi raqam beradi
+  3. Shu raqamni .env dagi ADMIN_IDS ga yozing
+  4. Bir nechta admin bo'lsa: 123456789,987654321 (vergul bilan)
+
+
+QADAM 7 — Birinchi ishga tushirish
+-----------------------------------
+    python main.py
+
+  Muvaffaqiyatli bo'lsa terminalda ko'rinadi:
+    Bot starting...
+    SLA scheduler started (every 4 min)
+    INFO:aiogram.dispatcher:Start polling...
+
+  Telegramda botingizga /start yuboring — til tanlash ekrani chiqishi kerak.
+
+
+================================================================================
+4. KONFIGURATSIYA (.env) — HAR BIR PARAMETR BATAFSIL
+================================================================================
+
+.env fayli bot papkasida joylashgan. Git repozitoriyga KIRMAYDI (.gitignore).
+
+--------------------------------------------------------------------------------
+ASOSIY SOZLAMALAR
+--------------------------------------------------------------------------------
+
+BOT_TOKEN=your_bot_token_here
+  → BotFather dan olingan token. Hech kimga bermang.
+  → Format: 1234567890:ABCdefGHIjklMNOpqrsTUVwxyz
+
+ADMIN_IDS=213806260
+  → Admin Telegram user ID(lar). Vergul bilan ajratiladi.
+  → Faqat shu ID dagi odamlar admin buyruqlarini ishlata oladi.
+  → Misol (2 ta admin): ADMIN_IDS=213806260,987654321
+
+DEFAULT_PRICE=2500
+  → Pullik yuklash narxi (so'mda). Barcha platformalar uchun default.
+
+FREE_LIMIT=2
+  → Har bir foydalanuvchi uchun bepul yuklashlar soni.
+
+MIN_TOPUP=5000
+  → Karta orqali minimal to'ldirish summasi (so'm).
+
+DEFAULT_LANGUAGE=uz
+  → Yangi foydalanuvchi uchun default til (agar til tanlamasa).
+
+SUPPORTED_DOMAINS=elements.envato.com,freepik.com,freepik.es
+  → Qabul qilinadigan havola domenlari (vergul bilan).
+  → Yangi domen qo'shish: vergul qo'yib qo'shing.
+
+--------------------------------------------------------------------------------
+DOWNORA API — AVTOMATIK YUKLAB OLISH
+--------------------------------------------------------------------------------
+
+Ikki variant bor — biri to'ldirilsa yetarli. DOWNORA_API_KEY birinchi o'rinда.
+
+DOWNORA_API_KEY=
+  → VARIANT 1 (tavsiya, barqaror): https://downora.app → API Console → "live" kalit
+    (email tasdiqlash + IDR balans kerak). Har muvaffaqiyatli yuklab olishга to'lov.
+
+DOWNORA_SESSION_TOKEN=
+  → VARIANT 2 (bepul, mo'rt): downora.app saytiga Google bilan kiring →
+    DevTools (F12) → Network → filterга "download" → saytда haqiqiy havola bilan
+    "Generate URL" bosing → chiqgan "download/..." so'roviga bosing → Headers →
+    Request Headers → "Authorization: Bearer eyJ..." — "Bearer " dan keyingi
+    uzun matnни shu yerга qo'ying.
+  → Token ~3 kun amal qiladi. Muddати tugaganда bot adminга "tokenни yangilang"
+    deб xabar beradi — yuqoridаги 5 qadamни takrorlab yangi token qo'yasiz.
+  → Bu downora'ning bepul akkaunti orqali ishlaydi; downora ToS'iga e'tibor bering.
+
+  → Ikkalasi ham bo'sh yoki DOWNORA_AUTO=0 bo'lsa — eski usul: admin qo'lda yuboradi.
+
+DOWNORA_WEB_BASE_URL=https://api-v2.downora.app
+  → VARIANT 2 uchun backend manzili. Odatda o'zgartirilmaydi.
+
+DOWNORA_AUTO=1
+  → 1: link tushganda bot downora API orqali faylni avtomatik olib, foydalanuvchiga
+    yuboradi. Xato bo'lsa so'rov admin qo'liga o'tadi (kredit qaytarilmaydi).
+  → 0: avtomatlashtirish o'chiq.
+
+DOWNORA_BASE_URL=https://api.downora.app
+  → API manzili. Odatda o'zgartirilmaydi.
+
+DOWNORA_TIMEOUT=320
+  → API javobini kutish (soniya). Downora sinxron ishlaydi, ba'zi platformalar
+    ~5 daqiqagacha oladi. 310 dan kam qilmang.
+
+TELEGRAM_UPLOAD_LIMIT_MB=48
+  → Telegram Bot API fayl yuborish limiti 50 MB. Undan katta fayllarda bot
+    faqat vaqtinchalik yuklab olish havolasini yuboradi.
+
+  Narxi: downora har muvaffaqiyatli yuklab olish uchun Rupiya (IDR) hisobidan
+  API balansdan yechadi. Muvaffaqiyatsiz so'rov — Rp0. Joriy narxlar:
+  https://api.downora.app/api/v1/prices  (yoki API Console).
+  Platforma "slug" lari config.py → DOWNORA_SLUGS da.
+
+--------------------------------------------------------------------------------
+KARTA TO'LOVI (MAHALLIY FOYDALANUVCHILAR)
+--------------------------------------------------------------------------------
+
+CARD_NUMBER=0000 0000 0000 0000
+  → Uzcard/Humo karta raqami. Foydalanuvchiga ko'rsatiladi.
+
+CARD_HOLDER_NAME=Card Holder
+  → Karta egasining ismi. Foydalanuvchiga ko'rsatiladi.
+
+--------------------------------------------------------------------------------
+KRIPTO TO'LOVI (XORIJIY FOYDALANUVCHILAR / TON TARMOG'I)
+--------------------------------------------------------------------------------
+
+CRYPTO_WALLET_ADDRESS=your_ton_wallet_address
+  → TON tarmog'idagi wallet manzili (UQ... bilan boshlanadi).
+  → TON va USDT (Jetton) ikkalasi ham shu manzilga yuboriladi.
+
+CRYPTO_NETWORK=TON
+  → Tarmoq nomi. Foydalanuvchiga ko'rsatiladi.
+
+MIN_TOPUP_TON=1
+  → Minimal TON miqdori.
+
+MIN_TOPUP_USDT=1
+  → Minimal USDT miqdori.
+
+EXCHANGE_RATE_USDT_TO_SOM=12800
+  → 1 USDT = necha so'm (boshlang'ich kurs).
+  → Admin /setrate buyrug'i bilan yangilanadi (qayta ishga tushirmasdan).
+
+EXCHANGE_RATE_TON_TO_SOM=25000000
+  → 1 TON = necha so'm (boshlang'ich kurs).
+  → Admin /setrate buyrug'i bilan yangilanadi.
+
+
+================================================================================
+5. BOTNI ISHGA TUSHIRISH VA TO'XTATISH
+================================================================================
+
+IShGA TUSHIRISH (LOKAL / WINDOWS)
+----------------------------------
+  1. Terminal oching
+  2. cd C:\Users\User\Desktop\jBot\bot
+  3. python main.py
+
+  Bot ishlayotganda terminalni YOPMANG — yopsangiz bot to'xtaydi.
+
+TO'XTATISH
+----------
+  Terminalda: Ctrl + C
+
+QAYTA ISHGA TUSHIRISH
+---------------------
+  Odatda bot yangilanganda yoki xato bo'lganda:
+    Ctrl + C  →  python main.py
+
+  MUHIM: Bot qayta ishga tushganda:
+    - pending_downloads (kutilayotgan yuklashlar) SAQLANADI
+    - pending topups (kutilayotgan to'lovlar) SAQLANADI
+    - Foydalanuvchi balanslari SAQLANADI
+    - FSM holatlari (to'lov jarayoni) XOTIRADA — restartda yo'qoladi
+      (foydalanuvchi qaytadan boshlashi kerak bo'lishi mumkin)
+
+LOG FAYLI
+---------
+  bot/bot.log — barcha muhim voqealar shu yerda.
+  Xatolarni shu fayldan kuzatishingiz mumkin.
+
+
+================================================================================
+6. FAYL STRUKTURASI VA MODULLAR TAHLILI
+================================================================================
+
+bot/
+├── main.py                  ← Botni ishga tushirish (ASOSIY KIRISH NUQTASI)
+├── config.py                ← .env dan sozlamalar o'qish
+├── i18n.py                  ← Ko'p tillilik yordamchi funksiyasi
+├── .env                     ← Maxfiy sozlamalar (GITGA KIRMAYDI)
+├── .env.example             ← Namuna sozlamalar
+├── requirements.txt         ← Python kutubxonalari
+├── bot.db                   ← SQLite bazasi (avtomatik yaratiladi)
+├── bot.log                  ← Log fayli
+│
+├── database/                ← Ma'lumotlar bazasi modullari
+│   ├── db.py                ← Jadvallar yaratish, ulanish
+│   ├── users.py             ← Foydalanuvchilar CRUD
+│   ├── topups.py            ← To'lovlar
+│   ├── downloads.py         ← Kutilayotgan yuklashlar
+│   ├── settings.py          ← Kurslar (USDT/TON → so'm)
+│   └── balance_logs.py      ← Balans o'zgarishlari tarixi
+│
+├── handlers/                ← Telegram xabarlarini qayta ishlash
+│   ├── start.py             ← /start, til, yordam, menyu
+│   ├── balance.py           ← /balance, to'ldirish
+│   ├── topup_card.py        ← Karta to'lov oqimi
+│   ├── topup_crypto.py      ← Kripto to'lov oqimi
+│   ├── downloads.py         ← Havola qabul, admin reply
+│   ├── admin_balance.py     ← /addbalance, /setrate, /stats
+│   ├── admin_callbacks.py   ← Tasdiqlash/rad tugmalari
+│   └── broadcast.py         ← /post ommaviy xabar
+│
+├── keyboards/               ← Tugmalar
+│   └── inline.py            ← Inline va reply klaviaturalar
+│
+├── states/                  ← FSM holatlari (ko'p qadamli jarayonlar)
+│   └── fsm_states.py
+│
+├── locales/                 ← Tarjimalar
+│   ├── uz.json
+│   ├── ru.json
+│   └── en.json
+│
+├── services/                ← Fon xizmatlar
+│   ├── broadcast_service.py ← Ommaviy yuborish
+│   └── sla_scheduler.py     ← Kechikish eslatmalari
+│
+└── utils/
+    └── admin_notify.py      ← Barcha adminlarga xabar yuborish
+
+
+================================================================================
+7. FOYDALANUVCHI QO'LLANMASI (ODDIY USER)
+================================================================================
+
+7.1. BIRINCHI MARTA RO'YXATDAN O'TISH
+--------------------------------------
+  1. Telegramda botni toping va /start bosing
+  2. Til tanlang: O'zbekcha / Русский / English
+  3. Xush kelibsiz xabari va pastda 3 ta tugma chiqadi:
+     - Balans
+     - Yordam
+     - Til / Language
+
+7.2. ASOSIY BUYRUQLAR
+---------------------
+  /start    — Botni qayta ishga tushirish
+  /balance  — Balans va qolgan bepul yuklashlarni ko'rish
+  /help     — Yordam, narxlar, qoidalar
+  /language — Tilni o'zgartirish
+
+7.3. KONTENT YUKLAB OLISH
+-------------------------
+  1. Envato Elements yoki Freepik saytidan kerakli kontent havolasini nusxalang
+  2. Botga havolani yuboring (matn sifatida)
+
+  QABUL QILINADIGAN HavOLALAR:
+    - https://elements.envato.com/...
+    - https://www.freepik.com/...
+    - https://freepik.es/...
+    - www. bilan yoki www.siz ham ishlaydi
+
+  3. Bot javob beradi: "So'rovingiz qabul qilindi, 10-30 daqiqa ichida..."
+  4. Admin faylni tayyorlab yuboradi
+  5. Siz faylni olasiz
+
+  NARXLASH:
+    - 1-yuklash: BEPUL
+    - 2-yuklash: BEPUL
+    - 3-yuklash va keyingilari: 2500 so'm (balansdan yechiladi)
+
+  AGAR BALANS YETARLI BO'LMASA:
+    Bot xabar beradi + "Hisobni to'ldirish" tugmasi chiqadi.
+
+  CHEKLOV:
+    Ketma-ket so'rovlar orasida kamida 10 soniya kutish kerak.
+
+7.4. BALANSNI TO'LDIRISH
+------------------------
+  1. "Balans" tugmasi yoki /balance
+  2. "Hisobni to'ldirish" tugmasi
+  3. To'lov usulini tanlang:
+     a) Karta orqali (so'm) — mahalliy
+     b) Kripto (TON/USDT) — xorijiy / Telegram Wallet
+
+  KARTA ORQALI (4-bo'lim 9.1 ga qarang)
+  KRIPTO ORQALI (4-bo'lim 9.2 ga qarang)
+
+
+================================================================================
+8. ADMIN QO'LLANMASI (TO'LIQ ISH JARAYONI)
+================================================================================
+
+Admin faqat .env dagi ADMIN_IDS ro'yxatidagi Telegram ID ga ega
+foydalanuvchilar. Admin panel matnlari o'zbek tilida.
+
+8.1. ADMIN BUYRUQLARI RO'YXATI
+-------------------------------
+  /addbalance <chat_id> <summa>   — Balansga qo'shish/ayirish
+  /setbalance <chat_id> <summa>   — Balansni aniq qiymatga o'rnatish
+  /checkbalance <chat_id>         — Foydalanuvchi balansini tekshirish
+  /setrate <usdt> [ton]           — Kursni yangilash
+  /stats                          — Umumiy statistika
+  /post                           — Ommaviy xabar yuborish
+
+8.2. YUKLAB OLISH SO'ROVINI BAJARISH (ASOSIY ISH)
+-------------------------------------------------
+  Foydalanuvchi havola yuborganida sizga shaxsiy xabar keladi:
+
+    📥 Yangi so'rov
+    Platforma: Envato Elements
+    Link: https://elements.envato.com/...
+    Foydalanuvchi: Ism (@username)
+    ID: 123456789
+    Turi: Bepul / Pullik (2500 so'm)
+
+  SIZ QILADIGAN ISHLAR:
+  1. Havolani brauzerda oching
+  2. O'z Envato Elements / Freepik Premium obunangiz bilan yuklab oling
+  3. Bot xabariga REPLY (javob) qilib faylni yuboring:
+     - Rasm bo'lsa: Photo sifatida
+     - Asl fayl (PSD, ZIP, MP4 va h.k.): Document sifatida
+
+  NOTO'G'RI:
+    - Matn yuborish — bot xato qaytaradi, so'rov pending qoladi
+    - Forward qilish — ishlamaydi, REPLY qiling
+
+  TO'G'RI:
+    - So'rov xabariga "Javob berish" → fayl yuborish
+
+  Fayl yuborilgach:
+    - Foydalanuvchi avtomatik oladi
+    - So'rov bazadan o'chiriladi
+    - Sizning xabaringizga "Admin ... faylni yubordi" qo'shiladi
+
+8.3. TO'LOVNI TASDIQLASH (KARTA)
+--------------------------------
+  Foydalanuvchi chek yuborganida sizga rasm + tugmalar keladi:
+    [Tasdiqlash]  [Rad etish]
+
+  TASDIQLASH:
+    - "Tasdiqlash" tugmasini bosing
+    - Foydalanuvchi balansiga summa qo'shiladi
+    - Foydalanuvchiga xabar boradi
+
+  RAD ETISH:
+    - "Rad etish" tugmasini bosing
+    - Foydalanuvchiga rad xabari boradi
+
+  Eslatma: Bir xil so'rovni ikki marta tasdiqlash mumkin emas.
+  Birinchi admin tasdiqlasa, ikkinchisi "allaqachon ko'rib chiqilgan" oladi.
+
+8.4. TO'LOVNI TASDIQLASH (KRIPTO)
+---------------------------------
+  Kripto to'lovda admin avval "Tasdiqlash" bosadi, keyin bot so'm miqdorini
+  so'raydi (kurs kunlik o'zgarishi mumkin).
+
+  1. Skrinshot/TXID ni tekshiring (blockchain explorer)
+  2. "Tasdiqlash" tugmasi
+  3. Bot: "Balansga qo'shiladigan aniq so'm miqdorini kiriting"
+  4. Shu kungi kurs bo'yicha hisoblab, butun son kiriting (masalan: 128000)
+  5. Foydalanuvchi balansiga qo'shiladi
+
+  Agar kurs 24 soatdan eski bo'lsa, ogohlantirish chiqadi:
+    /setrate 12800 25000000  — kursni yangilang
+
+8.5. BALANSNI QO'LDA BOSHQARISH
+-------------------------------
+  Qo'shish:
+    /addbalance 123456789 10000
+    → 10000 so'm qo'shiladi
+
+  Ayirish (manfiy son):
+    /addbalance 123456789 -5000
+    → 5000 so'm ayiriladi
+
+  Aniq o'rnatish:
+    /setbalance 123456789 50000
+    → Balans 50000 so'm bo'ladi
+
+  Tekshirish:
+    /checkbalance 123456789
+    → Balans, bepul qolgan, til ko'rsatiladi
+
+  Foydalanuvchi chat_id ni bilish:
+    - So'rov xabaridagi "ID: ..." dan
+    - @userinfobot dan (foydalanuvchi o'zi yuborsa)
+
+8.6. KURSNI YANGILASH
+---------------------
+  Faqat USDT:
+    /setrate 12800
+
+  USDT va TON:
+    /setrate 12800 25000000
+
+  Kurs bazada saqlanadi, bot qayta ishga tushirilmasdan yangilanadi.
+  HAR KUNI (yoki kurs sezilarli o'zgarganda) yangilab turing.
+
+8.7. STATISTIKA
+---------------
+    /stats
+
+  Ko'rsatadi:
+    - Jami foydalanuvchilar
+    - Bugungi yangi userlar
+    - Jami tushum (tasdiqlangan to'lovlar)
+    - Kutilayotgan to'lovlar soni
+    - Kutilayotgan yuklashlar soni
+    - O'rtacha kutish vaqti (daqiqa)
+    - Joriy USDT va TON kurslari
+
+8.8. OMMAVIY XABAR (BROADCAST)
+------------------------------
+    /post
+
+  1. Bot: "Postni yuboring"
+  2. Matn, rasm, video yoki hujjat yuboring (caption bilan yoki siz)
+  3. Preview ko'rsatiladi
+  4. [Yuborish] yoki [Bekor qilish]
+  5. Yuborish — barcha foydalanuvchilarga fon rejimida ketadi
+  6. Tugagach statistika: nechta yuborildi, nechta xato
+
+  Bloklagan foydalanuvchilar o'tkazib yuboriladi, jarayon to'xtamaydi.
+
+
+================================================================================
+9. TO'LOV TIZIMLARI (KARTA VA KRIPTO)
+================================================================================
+
+9.1. KARTA ORQALI (SO'M)
+------------------------
+  Foydalanuvchi oqimi:
+  1. Hisobni to'ldirish → Karta orqali
+  2. Karta raqami va egasi ko'rsatiladi
+  3. Summa tanlash: 5000 / 10000 / 20000 / Boshqa summa
+  4. "Boshqa summa" — minimal 5000, faqat butun son
+  5. Chek skrinshotini (photo) yuborish
+  6. "Chekingiz qabul qilindi, 10-15 daqiqa ichida..."
+
+  Admin oqimi: 8.3-bo'limga qarang.
+
+9.2. KRIPTO ORQALI (TON / USDT)
+-------------------------------
+  Foydalanuvchi oqimi:
+  1. Hisobni to'ldirish → Kripto
+  2. Wallet manzili (nusxa olish uchun), tarmoq: TON
+  3. Valyuta tanlash: TON (Gram) yoki USDT
+  4. Skrinshot (photo) YOKI TXID (matn) yuborish
+  5. To'lagan miqdorni kiriting (min 1 TON yoki 1 USDT)
+  6. "Ma'lumotlaringiz qabul qilindi..."
+
+  Admin oqimi: 8.4-bo'limga qarang.
+
+  Eslatma: Barcha balanslar SO'MDA saqlanadi. Kripto → so'm admin tasdiqlash
+  vaqtida qo'lda konvertatsiya qilinadi.
+
+
+================================================================================
+10. YUKLAB OLISH XIZMATI — BIZNES MANTIQ
+================================================================================
+
+KETMA-KETLIK (foydalanuvchi havola yuborganida):
+
+  1. Havola tekshiriladi (Envato/Freepik domeni)
+  2. Cooldown: 10 soniya (spam oldini olish)
+  3. free_used < FREE_LIMIT (2) bo'lsa → BEPUL, free_used +1
+  4. Aks holda:
+     - balance >= price bo'lsa → balance - price (AVVAL yechiladi)
+     - balance < price → xato + to'ldirish tugmasi, so'rov BEKOR
+  5. Har admin'ga alohida xabar + pending_downloads ga yozuv
+  6. Foydalanuvchiga "10-30 daqiqa" xabari
+
+MUHIM QOIDALAR:
+  - Balans AVVAL yechiladi, keyin adminga yuboriladi (ikki marta yuklash oldini)
+  - Pending so'rovlar SQLite da — bot restart bo'lsa ham saqlanadi
+  - Admin faqat photo/document reply qilsa fayl yetkaziladi
+
+
+================================================================================
+11. MA'LUMOTLAR BAZASI TUZILISHI
+================================================================================
+
+Fayl: bot/bot.db (SQLite)
+
+JADVAL: users
+  chat_id      — Telegram ID (PK)
+  username     — @username
+  full_name    — Ism
+  language     — uz / ru / en
+  balance      — Balans (so'm)
+  free_used    — Ishlatilgan bepul yuklashlar
+  is_blocked   — Bot bloklanganmi (broadcast uchun)
+  created_at   — Ro'yxat sanasi
+
+JADVAL: topups
+  id, chat_id, amount, currency (SOM/TON/USDT)
+  crypto_amount, exchange_rate_used
+  receipt_file_id, txid
+  status (pending/approved/rejected)
+  admin_msg_id, reviewed_by, reminder_sent
+  created_at, reviewed_at
+
+JADVAL: pending_downloads
+  admin_msg_id (PK), chat_id, link, platform
+  price, was_free, reminder_sent, created_at
+
+JADVAL: balance_logs
+  id, chat_id, change_amount, reason, admin_id, created_at
+  Sabablar: topup_approved, download_payment, admin_manual
+
+JADVAL: settings
+  key (usdt_to_som, ton_to_som), value, updated_at
+
+BACKUP:
+  bot.db faylini muntazam nusxalang:
+    copy bot.db bot_backup_2026-08-10.db
+
+
+================================================================================
+12. SLA MONITORING VA ESLATMALAR
+================================================================================
+
+Bot har 4 daqiqada avtomatik tekshiradi:
+
+  YUKLASH SO'ROVLARI:
+    - 15+ daqiqa javobsiz → admin'ga eslatma (reply tarzida)
+    - Har so'rov uchun faqat 1 marta eslatma
+
+  TO'LOV SO'ROVLARI:
+    - 10+ daqiqa javobsiz → admin'ga eslatma
+    - Har so'rov uchun faqat 1 marta eslatma
+
+Maqsadli vaqt:
+  - Yuklash: 10-30 daqiqa
+  - To'lov tasdiqlash: 10-15 daqiqa
+
+Foydalanuvchiga oldindan xabar beriladi (kutish vaqti haqida).
+
+
+================================================================================
+13. OMMAVIY XABAR (BROADCAST) TIZIMI
+================================================================================
+
+  - /post → kontent → preview → tasdiqlash
+  - asyncio.create_task — fon rejimida, admin botni bloklamaydi
+  - copy_message (forward emas — "Forwarded from" yo'q)
+  - 0.05s pauza har xabar, har 25 ta xabardan keyin 1s
+  - Bloklagan user: is_blocked=1, keyingi postlarda o'tkazib yuboriladi
+
+
+================================================================================
+14. KO'P TILLILIK (i18n)
+================================================================================
+
+  - locales/uz.json, ru.json, en.json
+  - Foydalanuvchi tilida barcha xabarlar
+  - Admin matnlari doim o'zbekcha
+  - Yangi matn: uchala JSON ga qo'shish kerak
+  - t("kalit", lang, param=value) — i18n.py
+
+
+================================================================================
+15. XAVFSIZLIK QOIDALARI
+================================================================================
+
+  1. BOT_TOKEN va ADMIN_IDS kodga YOZILMAYDI — faqat .env
+  2. .env Git'ga commit qilinmasin (.gitignore da)
+  3. Token ochilgan bo'lsa — BotFather dan yangilang
+  4. Admin buyruqlari faqat ADMIN_IDS uchun
+  5. To'lov tasdiqlash: status=pending tekshiruvi (ikki marta tasdiqlash yo'q)
+  6. Barcha send_* try/except bilan (bloklangan user xato bermaydi)
+  7. bot.db va bot.log ni himoya qiling
+
+
+================================================================================
+16. MUAMMOLARNI BARTARAF ETISH (TROUBLESHOOTING)
+================================================================================
+
+MUAMMO: "BOT_TOKEN not set in .env"
+YECHIM: .env faylida BOT_TOKEN=... to'g'ri yozilganini tekshiring.
+
+MUAMMO: Bot ishlamayapti / javob bermayapti
+YECHIM:
+  - Terminalda python main.py ishlayaptimi?
+  - bot.log faylini o'qing
+  - Internet ulanishini tekshiring
+  - Token to'g'rimi? BotFather dan yangilang
+
+MUAMMO: Admin buyruqlari ishlamayapti
+YECHIM:
+  - @userinfobot dan o'z ID ingizni oling
+  - .env dagi ADMIN_IDS ga shu raqam yozilganini tekshiring
+  - Botni qayta ishga tushiring
+
+MUAMMO: Foydalanuvchi fayl olmayapti
+YECHIM:
+  - Admin REPLY qilib yuborganmi? (forward emas)
+  - Photo yoki Document yuborganmi? (matn emas)
+  - Foydalanuvchi botni bloklamaganmi?
+
+MUAMMO: "ModuleNotFoundError: No module named 'aiogram'"
+YECHIM: python -m pip install -r requirements.txt
+
+MUAMMO: Kurs eski / noto'g'ri kripto summa
+YECHIM: /setrate 12800 25000000
+
+MUAMMO: Pending so'rovlar ko'p to'planib qoldi
+YECHIM: /stats dan kutilayotganlarni ko'ring, tezroq javob bering
+
+MUAMMO: Broadcast sekin / xato
+YECHIM: Normal — minglab user uchun uzoq davom etadi. bot.log ni kuzating.
+
+
+================================================================================
+17. KUNDIK TEXNIK XIZMAT
+================================================================================
+
+KUNLIK:
+  [ ] Kutilayotgan yuklash va to'lovlarni ko'rib chiqish
+  [ ] /stats bilan holatni tekshirish
+
+HAFTAVALIK:
+  [ ] bot.db backup
+  [ ] bot.log hajmini tekshirish (kerak bo'lsa tozalash)
+  [ ] Kursni yangilash (/setrate)
+
+OYLIK:
+  [ ] Python va kutubxonalarni yangilash: pip install -r requirements.txt --upgrade
+  [ ] Token xavfsizligi tekshiruvi
+
+
+================================================================================
+18. PRODUCTION SERVERGA JOYLASH (LINUX VPS)
+================================================================================
+
+1. Serverga SSH orqali kiring
+2. Python 3.11+ o'rnating
+3. Loyihani yuklang (git clone yoki scp)
+4. cd bot && pip install -r requirements.txt
+5. .env ni sozlang
+6. systemd service yarating:
+
+   /etc/systemd/system/jbot.service:
+
+   [Unit]
+   Description=Envato Freepik Telegram Bot
+   After=network.target
+
+   [Service]
+   Type=simple
+   User=www-data
+   WorkingDirectory=/path/to/jBot/bot
+   ExecStart=/usr/bin/python3 main.py
+   Restart=always
+   RestartSec=10
+
+   [Install]
+   WantedBy=multi-user.target
+
+7. Ishga tushiring:
+   sudo systemctl daemon-reload
+   sudo systemctl enable jbot
+   sudo systemctl start jbot
+   sudo systemctl status jbot
+
+8. Log: journalctl -u jbot -f
+
+
+================================================================================
+19. TEZ-TEZ SO'RALADIGAN SAVOLLAR (FAQ)
+================================================================================
+
+S: Bot avtomatik yuklab beradimi?
+J: Yo'q. Admin qo'lda yuklab, reply orqali yuboradi. Kelajakda API bilan
+   avtomatlashtirish mumkin.
+
+S: Bir nechta admin bo'lishi mumkinmi?
+J: Ha. ADMIN_IDS=123,456,789 — vergul bilan.
+
+S: Foydalanuvchi tilini qanday bilaman?
+J: /checkbalance <chat_id> — til ko'rsatiladi.
+
+S: Bepul limitni qanday o'zgartiraman?
+J: .env da FREE_LIMIT=2 — o'zgartiring, botni qayta ishga tushiring.
+
+S: Narxni qanday o'zgartiraman?
+J: .env da DEFAULT_PRICE=2500 — o'zgartiring, qayta ishga tushiring.
+
+S: Yangi platforma (domen) qo'shish?
+J: .env da SUPPORTED_DOMAINS ga vergul bilan qo'shing.
+
+S: FSM (to'lov jarayoni) restartda yo'qoladimi?
+J: Ha. MemoryStorage ishlatiladi. Foydalanuvchi qaytadan boshlashi kerak.
+   Pending to'lovlar bazada saqlanadi.
+
+S: PostgreSQL ga o'tkazish mumkinmi?
+J: Hozir SQLite. Kod toza SQL bilan — kelajakda migratsiya mumkin.
+
+
+================================================================================
+20. QABUL QILISH MEZONLARI (TEKSHIRUV RO'YXATI)
+================================================================================
+
+Bot to'g'ri ishlashini tekshirish uchun:
+
+  [ ] /start — til tanlash, xush kelibsiz
+  [ ] /language — til o'zgaradi
+  [ ] Envato/Freepik havola — admin'ga so'rov boradi
+  [ ] Admin reply (photo/document) — foydalanuvchi oladi
+  [ ] Bepul 2 ta, keyin pullik
+  [ ] Balans yetarli emas — to'ldirish tugmasi
+  [ ] Karta: 5000/10000/20000/custom + chek
+  [ ] Admin tasdiqlash — balans oshadi
+  [ ] Kripto: TON/USDT + admin so'm kiritadi
+  [ ] /addbalance, /setbalance, /checkbalance
+  [ ] /setrate, /stats
+  [ ] /post — broadcast + statistika
+  [ ] Bot restart — pending saqlanadi
+  [ ] SLA eslatma (15+ / 10+ daqiqa)
+
+
+================================================================================
+                            YORDAM VA ALOQA
+================================================================================
+
+  Loyiha papkasi: C:\Users\User\Desktop\jBot\bot
+  Log fayl:       bot/bot.log
+  Test skript:    python test_acceptance.py
+
+  Muammo bo'lsa: bot.log ni o'qing, 16-bo'limga qarang.
+
+================================================================================
+                              OMAD!
+================================================================================
