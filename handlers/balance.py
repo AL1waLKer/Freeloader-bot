@@ -2,7 +2,7 @@ from aiogram import Router
 from aiogram.filters import Command
 from aiogram.types import Message
 
-from config import SUB_PLANS, WELCOME_STARS
+from config import FREE_DOWNLOADS_PER_USER, SUB_PLANS, WELCOME_STARS
 from database.subscriptions import _today, get_active_sub
 from database.users import get_user
 from i18n import t
@@ -14,6 +14,9 @@ router = Router()
 async def build_balance_text(chat_id: int, user: dict) -> str:
     lang = user["language"]
     text = t("balance_info", lang, balance=user["balance"], welcome_credits=WELCOME_STARS)
+    free_left = max(FREE_DOWNLOADS_PER_USER - (user.get("free_used") or 0), 0)
+    if free_left:
+        text += "\n\n" + t("free_left", lang, count=free_left)
 
     sub = await get_active_sub(chat_id)
     if sub:

@@ -1,6 +1,6 @@
 {
   "welcome": "Hello, {name}!\n\nWelcome to the Envato Elements and Freepik / Magnific download service.\n\nSend a content link or use the buttons below.",
-  "welcome_bonus": "🎁 You received {credits} ⭐ bonus! Given only once.",
+  "welcome_bonus": "🎁 You received 1 free download and {credits} ⭐ bonus! Given only once.",
   "choose_language": "Choose your language:",
   "language_set": "Language set to English.",
   "btn_balance": "⭐ Balance",
@@ -13,7 +13,7 @@
   "btn_send_post": "✅ Send",
   "btn_cancel_post": "❌ Cancel",
   "per_day": "day",
-  "help_text": "📖 Help\n\n1. Send an Envato Elements or Freepik/Magnific link.\n2. Each download costs {star_price} ⭐ (from balance) or is covered by an active plan.\n3. New users get {welcome_stars} ⭐ bonus (once).\n4. Balance is topped up with Telegram Stars only.\n\n💫 Stars on your balance are non-refundable.\n👥 Invite friends: /ref — {ref_join} ⭐ per friend + {ref_pct}% on their purchases.\n🛠 Technical issues — message the admin: @{admin_contact}\n\nCommands:\n/start — Start\n/balance — Balance\n/mysub — My plan\n/ref — Referrals\n/help — Help\n/language — Language",
+  "help_text": "📖 Help\n\n1. Send an Envato Elements or Freepik/Magnific link.\n2. Each download costs {star_price} ⭐ (from balance) or is covered by an active plan.\n3. New users get 1 free download + {welcome_stars} ⭐ bonus (once).\n4. Balance is topped up with Telegram Stars only.\n\n💫 Stars on your balance are non-refundable.\n👥 Invite friends: /ref — {ref_join} ⭐ per friend + {ref_pct}% on their purchases.\n🛠 Technical issues — message the admin: @{admin_contact}\n\nCommands:\n/start — Start\n/balance — Balance\n/mysub — My plan\n/ref — Referrals\n/help — Help\n/language — Language",
   "balance_info": "⭐ Your balance: {balance}\n\n🎁 New users receive {welcome_credits} ⭐ bonus once.\n💫 Stars on your balance are non-refundable.",
   "admin_panel_text": "🛠 Admin panel\n\nAs an admin, any link you send is downloaded for free (unlimited).\n\n📊 Management:\n/stats — Statistics\n/addbalance <id> <⭐>\n/setbalance <id> <⭐>\n/checkbalance <id>\n/setsub <id> <day1|day7|day30>\n/subs — Active subscriptions\n/clearpending — Clear pending downloads\n/post — Broadcast\n\n⚙️ Settings:\n/config — Current settings\n/token <token> — Swap the Downora token",
   "invalid_link": "❌ Invalid link. Send only Envato Elements or Freepik/Magnific links.",
@@ -46,5 +46,12 @@
   "broadcast_cancelled": "Post cancelled.",
   "no_access": "Access denied.",
   "admin_wrong_reply": "❌ Please send a photo or document.",
-  "btn_back": "⬅️ Back"
+  "btn_back": "⬅️ Back",
+  "download_accepted_free": "⏳ Request accepted (🎁 free download).\nPreparing your file…",
+  "free_pool_exhausted": "😔 Today's free download limit has been reached.\n🎁 Your free download is kept — send the link again tomorrow.\n\nOr download now for {price} ⭐ (balance: {balance} ⭐) 👇",
+  "btn_pay_download": "⭐ Download now for {price}",
+  "offer_expired": "⌛ This offer has expired. Please send the link again.",
+  "download_failed_free": "⚠️ Automatic download failed. 🎁 Your free download has been returned. An admin will try manually.",
+  "low_balance_hint": "💡 You have {balance} ⭐ left — the next download costs {price} ⭐. Top up to continue 👇",
+  "free_left": "🎁 Free downloads left: {count}"
 }

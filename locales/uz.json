@@ -1,6 +1,6 @@
 {
   "welcome": "Assalomu alaykum, {name}!\n\nEnvato Elements va Freepik / Magnific kontentlarini yuklab olish xizmatiga xush kelibsiz.\n\nKontent havolasini yuboring yoki pastdagi tugmalardan foydalaning.",
-  "welcome_bonus": "🎁 Sizga {credits} ⭐ bonus berildi! Bu faqat bir marta beriladi.",
+  "welcome_bonus": "🎁 Sizga 1 ta bepul yuklab olish va {credits} ⭐ bonus berildi! Bu faqat bir marta beriladi.",
   "choose_language": "Tilni tanlang:",
   "language_set": "Til o'zbek tiliga o'rnatildi.",
   "btn_balance": "⭐ Balans",
@@ -13,7 +13,7 @@
   "btn_send_post": "✅ Yuborish",
   "btn_cancel_post": "❌ Bekor qilish",
   "per_day": "kun",
-  "help_text": "📖 Yordam\n\n1. Envato Elements yoki Freepik/Magnific havolasini yuboring.\n2. Har bir yuklab olish — {star_price} ⭐ (balansdan) yoki faol tarif plan orqali.\n3. Yangi foydalanuvchiga {welcome_stars} ⭐ bonus (bir marta).\n4. Balansni faqat Telegram Stars orqali to'ldirasiz.\n\n💫 Balansdagi Stars qaytarib olinmaydi.\n👥 Do'st taklif qiling: /ref — har do'st uchun {ref_join} ⭐ + ular sotib olganda {ref_pct}% bonus.\n🛠 Texnik muammo bo'lsa adminga yozing: @{admin_contact}\n\nBuyruqlar:\n/start — Boshlash\n/balance — Balans\n/mysub — Obunam\n/ref — Referal\n/help — Yordam\n/language — Til",
+  "help_text": "📖 Yordam\n\n1. Envato Elements yoki Freepik/Magnific havolasini yuboring.\n2. Har bir yuklab olish — {star_price} ⭐ (balansdan) yoki faol tarif plan orqali.\n3. Yangi foydalanuvchiga 1 ta bepul yuklab olish + {welcome_stars} ⭐ bonus (bir marta).\n4. Balansni faqat Telegram Stars orqali to'ldirasiz.\n\n💫 Balansdagi Stars qaytarib olinmaydi.\n👥 Do'st taklif qiling: /ref — har do'st uchun {ref_join} ⭐ + ular sotib olganda {ref_pct}% bonus.\n🛠 Texnik muammo bo'lsa adminga yozing: @{admin_contact}\n\nBuyruqlar:\n/start — Boshlash\n/balance — Balans\n/mysub — Obunam\n/ref — Referal\n/help — Yordam\n/language — Til",
   "balance_info": "⭐ Balansingiz: {balance}\n\n🎁 Yangi foydalanuvchilarga bir marta {welcome_credits} ⭐ bonus.\n💫 Balansdagi Stars qaytarib olinmaydi.",
   "admin_panel_text": "🛠 Admin panel\n\nSiz admin sifatida havola yuborsangiz — fayl bepul (cheksiz) yuklab beriladi.\n\n📊 Boshqaruv:\n/stats — Statistika\n/addbalance <id> <⭐>\n/setbalance <id> <⭐>\n/checkbalance <id>\n/setsub <id> <day1|day7|day30>\n/subs — Faol obunalar\n/clearpending — Kutilayotgan yuklashlarni tozalash\n/post — Ommaviy xabar\n\n⚙️ Sozlamalar:\n/config — Joriy sozlamalar\n/token <token> — Downora tokenini almashtirish",
   "invalid_link": "❌ Noto'g'ri havola. Faqat Envato Elements yoki Freepik/Magnific havolalarini yuboring.",
@@ -46,5 +46,12 @@
   "broadcast_cancelled": "Post bekor qilindi.",
   "no_access": "Ruxsat yo'q.",
   "admin_wrong_reply": "❌ Iltimos, rasm (photo) yoki fayl (document) yuboring.",
-  "btn_back": "⬅️ Orqaga"
+  "btn_back": "⬅️ Orqaga",
+  "download_accepted_free": "⏳ So'rovingiz qabul qilindi (🎁 bepul yuklab olish).\nFayl tayyorlanmoqda…",
+  "free_pool_exhausted": "😔 Bugungi bepul yuklab olish limiti tugadi.\n🎁 Bepul urinishingiz saqlanib qoldi — ertaga havolani qayta yuboring.\n\nYoki hoziroq {price} ⭐ bilan yuklab oling (balans: {balance} ⭐) 👇",
+  "btn_pay_download": "⭐ {price} bilan hozir yuklash",
+  "offer_expired": "⌛ Bu taklif eskirgan. Havolani qayta yuboring.",
+  "download_failed_free": "⚠️ Avtomatik yuklab bo'lmadi. 🎁 Bepul urinishingiz qaytarildi. Admin qo'lda yuborishga harakat qiladi.",
+  "low_balance_hint": "💡 Balansingizda {balance} ⭐ qoldi — keyingi yuklab olish {price} ⭐. Davom etish uchun balansni to'ldiring 👇",
+  "free_left": "🎁 Bepul yuklab olish: {count} ta qoldi"
 }

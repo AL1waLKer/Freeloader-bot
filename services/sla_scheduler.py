@@ -4,19 +4,17 @@ import random
 import time
 from datetime import datetime, timezone
 
-import runtime_config
 from aiogram import Bot
 from aiogram.exceptions import TelegramForbiddenError
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
 from config import (
     ADMIN_IDS,
-    DOWNORA_API_KEY,
     SLA_CHECK_INTERVAL_MINUTES,
     SLA_DOWNLOAD_MINUTES,
     SUB_PLANS,
 )
-from database import app_config
+from database import app_config, free_tokens
 from database.downloads import get_pending_downloads_for_sla, mark_download_reminder_sent
 from database.subscriptions import mark_expiry_warned, subs_expiring_within
 from database.users import get_all_users_lang, get_user, set_blocked
@@ -26,7 +24,7 @@ from services.tips import TIPS
 logger = logging.getLogger(__name__)
 scheduler = AsyncIOScheduler()
 
-# Downora tokeni tugashiga qancha qolganda ogohlantirish (soat) -> bosqich
+# Bepul akkaunt tokeni tugashiga qancha qolganda ogohlantirish (soat) -> bosqich
 _TOKEN_WARN_STEPS = [(48, 1), (24, 2), (6, 3), (0, 4)]
 
 
@@ -77,55 +75,47 @@ async def check_sub_expiry(bot: Bot) -> None:
 
 
 async def check_token_expiry(bot: Bot) -> None:
-    """Downora sessiya tokeni tugashidan oldin adminga eslatadi."""
-    if DOWNORA_API_KEY:
-        return  # pullik API — token muddati yo'q
+    """Bepul Downora akkauntlari tokenlari tugashidan oldin adminga eslatadi."""
+    for tok in await free_tokens.list_all():
+        if tok["status"] != "active":
+            continue
+        exp = free_tokens.token_exp(tok["token"])
+        if exp is None:
+            continue
+        hours_left = (exp - int(time.time())) / 3600
 
-    token = runtime_config.get("downora_session_token")
-    payload = runtime_config.jwt_payload(token) if token else None
-    if not payload or "exp" not in payload:
-        return
+        prev_stage = tok["warn_stage"] or 0
+        if tok["warn_exp"] != str(exp):
+            prev_stage = 0
 
-    exp = int(payload["exp"])
-    hours_left = (exp - int(time.time())) / 3600
+        stage = 0
+        for threshold, s in _TOKEN_WARN_STEPS:
+            if hours_left <= threshold:
+                stage = s
+        if stage <= prev_stage:
+            if tok["warn_exp"] != str(exp):
+                await free_tokens.set_warn_stage(tok["id"], str(exp), prev_stage)
+            continue
 
-    # bosqich: qancha eslatib bo'lingani (shu exp uchun)
-    prev_exp = await app_config.get_value("token_warn_exp")
-    prev_stage = int(await app_config.get_value("token_warn_stage") or 0)
-    if prev_exp != str(exp):
-        prev_stage = 0
-        await app_config.set_value("token_warn_exp", str(exp))
-        await app_config.set_value("token_warn_stage", "0")
-
-    stage = 0
-    for threshold, s in _TOKEN_WARN_STEPS:
-        if hours_left <= threshold:
-            stage = s
-    if stage <= prev_stage:
-        return
-
-    when = datetime.fromtimestamp(exp, tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    if hours_left <= 0:
-        text = (
-            "🔴 Downora tokeni MUDDATI TUGADI.\n"
-            "Avtomatik yuklab olish ishlamaydi — /token <yangi_token> yuboring.\n"
-            "(downora.app → login → DevTools → Network → download so'rovi → "
-            "Authorization: Bearer …)"
-        )
-    else:
-        text = (
-            f"🟡 Downora tokeni ~{int(hours_left)} soatdan so'ng tugaydi ({when}).\n"
-            f"Shu vaqtdan oldin /token <yangi_token> bilan almashtiring, "
-            f"aks holda avtomatik yuklab olish to'xtaydi."
-        )
-
-    for admin_id in ADMIN_IDS:
-        try:
-            await bot.send_message(admin_id, text)
-        except Exception as e:
-            logger.error("Token expiry reminder to %s: %s", admin_id, e)
-
-    await app_config.set_value("token_warn_stage", str(stage))
+        name = f"#{tok['id']} ({tok['label'] or '—'})"
+        when = datetime.fromtimestamp(exp, tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        if hours_left <= 0:
+            text = (
+                f"🔴 Bepul Downora akkaunti {name} tokeni MUDDATI TUGADI.\n"
+                "Akkauntga qayta kiring va /addtoken <yangi_token> yuboring, "
+                f"eskisini /deltoken {tok['id']} bilan o'chiring."
+            )
+        else:
+            text = (
+                f"🟡 Bepul Downora akkaunti {name} tokeni ~{int(hours_left)} soatdan "
+                f"so'ng tugaydi ({when}).\n/addtoken <yangi_token> bilan yangilang."
+            )
+        for admin_id in ADMIN_IDS:
+            try:
+                await bot.send_message(admin_id, text)
+            except Exception as e:
+                logger.error("Token expiry reminder to %s: %s", admin_id, e)
+        await free_tokens.set_warn_stage(tok["id"], str(exp), stage)
 
 
 async def send_daily_tip(bot: Bot) -> None:

@@ -194,3 +194,24 @@ async def count_users_today() -> int:
         )
         row = await cursor.fetchone()
         return row["cnt"] if row else 0
+
+
+async def claim_free_download(chat_id: int, limit: int) -> bool:
+    """Bir martalik bepul yuklab olishni band qiladi (atomar). Qolgan bo'lsa True."""
+    async with get_connection() as db:
+        cursor = await db.execute(
+            "UPDATE users SET free_used = free_used + 1 WHERE chat_id = ? AND free_used < ?",
+            (chat_id, limit),
+        )
+        await db.commit()
+        return cursor.rowcount > 0
+
+
+async def refund_free_download(chat_id: int) -> None:
+    """Bepul yuklab olish amalga oshmasa — urinishni qaytaradi."""
+    async with get_connection() as db:
+        await db.execute(
+            "UPDATE users SET free_used = MAX(free_used - 1, 0) WHERE chat_id = ?",
+            (chat_id,),
+        )
+        await db.commit()

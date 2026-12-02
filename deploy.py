@@ -54,9 +54,16 @@ def collect_files(base: Path) -> list[Path]:
     return files
 
 
-def run(ssh: paramiko.SSHClient, cmd: str) -> tuple[int, str, str]:
-    print(f"$ {cmd}")
-    _, stdout, stderr = ssh.exec_command(cmd, get_pty=True)
+def run(ssh: paramiko.SSHClient, cmd: str, sudo: bool = False) -> tuple[int, str, str]:
+    """Buyruqni bajaradi. sudo=True bo'lsa parol stdin orqali beriladi —
+    buyruq qatoriga ham, ekranga ham yozilmaydi."""
+    print(f"$ {'sudo ' if sudo else ''}{cmd}")
+    if sudo:
+        stdin, stdout, stderr = ssh.exec_command(f"sudo -S -p '' {cmd}")
+        stdin.write(PASSWORD + "\n")
+        stdin.flush()
+    else:
+        _, stdout, stderr = ssh.exec_command(cmd, get_pty=True)
     out = stdout.read().decode("utf-8", errors="replace")
     err = stderr.read().decode("utf-8", errors="replace")
     code = stdout.channel.recv_exit_status()
@@ -121,24 +128,25 @@ WantedBy=multi-user.target
 
     run(ssh, f"cat > /tmp/jbot.service << 'EOFSERVICE'\n{service}EOFSERVICE")
 
+    # Faqat jbot ga tegadi: o'z papkasi, o'z venv'i, o'z systemd xizmati.
+    # Serverdagi boshqa ilovalar (boshqa main.py jarayonlari) to'xtatilmaydi —
+    # eski bot jarayonini systemctl restart o'zi almashtiradi (pkill ishlatilmaydi).
     commands = [
-        "python3 --version || python --version",
-        f"cd {REMOTE_DIR} && python3 -m venv venv",
-        f"cd {REMOTE_DIR} && ./venv/bin/pip install --upgrade pip",
-        f"cd {REMOTE_DIR} && ./venv/bin/pip install -r requirements.txt",
-        f"pkill -f '{REMOTE_DIR}/.*main.py' || pkill -f 'jbot.*main.py' || true",
-        "sleep 2",
-        f"echo '{PASSWORD}' | sudo -S cp /tmp/jbot.service /etc/systemd/system/jbot.service",
-        f"echo '{PASSWORD}' | sudo -S systemctl daemon-reload",
-        f"echo '{PASSWORD}' | sudo -S systemctl enable jbot",
-        f"echo '{PASSWORD}' | sudo -S systemctl restart jbot",
-        "sleep 3",
-        f"echo '{PASSWORD}' | sudo -S systemctl status jbot --no-pager -l",
+        ("python3 --version || python --version", False),
+        (f"cd {REMOTE_DIR} && python3 -m venv venv", False),
+        (f"cd {REMOTE_DIR} && ./venv/bin/pip install --upgrade pip", False),
+        (f"cd {REMOTE_DIR} && ./venv/bin/pip install -r requirements.txt", False),
+        ("cp /tmp/jbot.service /etc/systemd/system/jbot.service", True),
+        ("systemctl daemon-reload", True),
+        ("systemctl enable jbot", True),
+        ("systemctl restart jbot", True),
+        ("sleep 3", False),
+        ("systemctl status jbot --no-pager -l", True),
     ]
 
-    for cmd in commands:
-        code, _, err = run(ssh, cmd)
-        if code != 0 and "pkill" not in cmd and "python3 -m venv" not in cmd:
+    for cmd, use_sudo in commands:
+        code, _, err = run(ssh, cmd, sudo=use_sudo)
+        if code != 0 and "python3 -m venv" not in cmd:
             if "systemctl status" in cmd:
                 continue
             print(f"Warning: command failed with {code}", file=sys.stderr)

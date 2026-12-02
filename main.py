@@ -7,7 +7,8 @@ from aiogram.fsm.storage.memory import MemoryStorage
 from aiogram.types import ErrorEvent
 
 import runtime_config
-from config import BOT_TOKEN, LOG_PATH, is_admin
+from config import BOT_TOKEN, DOWNORA_SESSION_TOKEN, LOG_PATH, is_admin
+from database import free_tokens
 from database.db import init_db
 from handlers import (
     admin_balance,
@@ -39,6 +40,12 @@ async def main() -> None:
 
     await init_db()
     await runtime_config.load()
+    # Eski yagona sessiya tokenini bepul akkauntlar puliga bir marta ko'chiramiz
+    imported = await free_tokens.import_legacy(
+        [runtime_config.get("downora_session_token"), DOWNORA_SESSION_TOKEN]
+    )
+    if imported:
+        logger.info("Imported %s legacy Downora token(s) into free pool", imported)
 
     bot = Bot(token=BOT_TOKEN)
     dp = Dispatcher(storage=MemoryStorage())

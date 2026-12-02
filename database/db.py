@@ -87,6 +87,21 @@ async def init_db() -> None:
                 updated_at TEXT
             );
 
+            CREATE TABLE IF NOT EXISTS free_tokens (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                token TEXT NOT NULL UNIQUE,
+                label TEXT,
+                status TEXT DEFAULT 'active',
+                exhausted_until TEXT,
+                last_error TEXT,
+                uses_total INTEGER DEFAULT 0,
+                uses_today INTEGER DEFAULT 0,
+                used_date TEXT,
+                warn_exp TEXT,
+                warn_stage INTEGER DEFAULT 0,
+                created_at TEXT
+            );
+
             CREATE TABLE IF NOT EXISTS subscriptions (
                 chat_id INTEGER PRIMARY KEY,
                 plan TEXT NOT NULL,

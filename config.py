@@ -18,6 +18,9 @@ ADMIN_IDS = [
 WELCOME_STARS = int(os.getenv("WELCOME_STARS", "15"))
 # Har qanday yuklab olish narxi (⭐) — Freepik ham, Envato ham bir xil
 STAR_PER_DOWNLOAD = int(os.getenv("STAR_PER_DOWNLOAD", "10"))
+# Har bir foydalanuvchiga bir martalik bepul yuklab olishlar soni.
+# Bepul yuklab olish adminning bepul Downora akkauntlari (sessiya tokenlari) orqali bajariladi.
+FREE_DOWNLOADS_PER_USER = int(os.getenv("FREE_DOWNLOADS_PER_USER", "1"))
 
 # Referal: do'st qo'shilganda taklif qilganga beriladigan ⭐
 REFERRAL_JOIN_BONUS = int(os.getenv("REFERRAL_JOIN_BONUS", "5"))
@@ -69,11 +72,21 @@ DOWNORA_SLUGS: dict[str, str] = {
     "freepik.es": "freepik",
 }
 
+# downora.app pullik API (/v1/download) "platform" qiymatlari: slug -> platform
+DOWNORA_PAID_PLATFORMS: dict[str, str] = {
+    "freepik": "freepik",
+    "envato-element": "envato-elements",
+}
+
 # --- Downora avtomatik yuklab olish ---
-# Ikki rejim (biriktirilgani ishlatiladi, birinchi navbatda API kalit):
-#   1) DOWNORA_API_KEY  — rasmiy pullik API (https://api.downora.app), Idempotency-Key bilan.
-#   2) DOWNORA_SESSION_TOKEN — bepul web saytiга Google bilan kirib olingan JWT sessiya tokeni
-#      (api-v2.downora.app). Muddати tugaydi, tugaganда adminга xabar boradi.
+# Ikki xil manba:
+#   1) DOWNORA_API_KEY — rasmiy pullik API (X-API-Key, POST {DOWNORA_BASE_URL}/v1/download).
+#      Har doim USD balansdan yechiladi. Faqat pul to'lagan foydalanuvchilar
+#      (⭐ balans yoki obuna) uchun ishlatiladi.
+#   2) Bepul akkauntlar puli — admin /addtoken bilan qo'shadigan sayt sessiya tokenlari
+#      (api-v2.downora.app). Har birida kunlik bepul limit bor; limiti qolgan akkaunt
+#      tanlanadi. Faqat bir martalik bepul yuklab olish uchun ishlatiladi.
+#      DOWNORA_SESSION_TOKEN (eski sozlama) birinchi ishga tushishda pulga ko'chiriladi.
 DOWNORA_API_KEY = os.getenv("DOWNORA_API_KEY", "")
 DOWNORA_BASE_URL = os.getenv("DOWNORA_BASE_URL", "https://api.downora.app").rstrip("/")
 DOWNORA_SESSION_TOKEN = os.getenv("DOWNORA_SESSION_TOKEN", "").strip()
